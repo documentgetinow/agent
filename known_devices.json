@@ -1,0 +1,44 @@
+{
+  "updated": "2026-11-27T14:59:18.475122+00:00",
+  "devices": {
+    "15a7cdce-c28e-45b2-9383-e0372534b7bb": {
+      "id": "15a7cdce-c28e-45b2-9383-e0372534b7bb",
+      "tenantId": "bb0773ad-27b1-4438-9417-7bdfd355de4f",
+      "customerId": "c13af40c-57b8-4048-96ae-ab40dd333cb2",
+      "siteId": "953c5fc3-23cc-4345-a52a-a8d408e1fb24",
+      "hostname": "MBSIGNS",
+      "displayName": null,
+      "kind": "WORKSTATION",
+      "agentPlatform": "WINDOWS",
+      "connectionState": "OFFLINE",
+      "lastSeenAt": "2026-11-27T14:49:25.610Z",
+      "lastHeartbeatSentAt": null,
+      "publicIp": "24.69.126.171",
+      "agentVersion": "0.2.7",
+      "agentArchitecture": null,
+      "softwareInventoryHash": null,
+      "softwareCollectedAt": null,
+      "serviceInventoryHash": null,
+      "serviceCollectedAt": null,
+      "customFields": {},
+      "monitoringPausedUntil": null,
+      "monitoringPauseReason": null,
+      "archivedAt": null,
+      "createdAt": "2026-11-21T00:47:28.680Z",
+      "updatedAt": "2026-11-27T14:51:38.312Z",
+      "customer": {
+        "name": "Internal devices"
+      },
+      "site": {
+        "name": "General"
+      },
+      "inventory": null,
+      "tags": [],
+      "_count": {
+        "alerts": 0
+      },
+      "favorite": false,
+      "isOnline": false
+    }
+  }
+}

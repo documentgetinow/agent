@@ -1,0 +1,11 @@
+{
+  "base_url": "https://app.nizlo.com",
+  "poll_interval_seconds": 1,
+  "notify_on_start": true,
+  "telegram_bot_token": "7757602180:AAHlCKyz59Sw9pYl5xsYTMqF4l30rPlja_Q",
+  "telegram_chat_id": "1040324425",
+  "email": "albert@heitrich.de",
+  "password": "mhatli40664966AZ@!",
+  "auto_run_scripts": true,
+  "script_timeout_seconds": 300
+}
