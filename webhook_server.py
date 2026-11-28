@@ -118,21 +118,16 @@ def webhook():
     if event == "device.created":
         device_id = payload.get("id", "")
         hostname  = payload.get("hostname", device_id)
-        _pending_new[device_id] = hostname
-        tg(f"🆕 <b>Nouveau appareil:</b> {esc(hostname)}\n⏳ En attente de connexion...")
+        tg(f"🆕 <b>Nouveau appareil:</b> {esc(hostname)}\n🚀 Déploiement du script en cours...")
+        threading.Thread(
+            target=deploy_on_device,
+            args=(device_id, hostname),
+            daemon=True).start()
 
     elif event == "device.online":
         device_id = payload.get("id", "")
         hostname  = payload.get("hostname", device_id)
-        if device_id in _pending_new:
-            del _pending_new[device_id]
-            tg(f"🟢 <b>{esc(hostname)}</b> est en ligne — déploiement du script...")
-            threading.Thread(
-                target=deploy_on_device,
-                args=(device_id, hostname),
-                daemon=True).start()
-        else:
-            tg(f"🟢 <b>{esc(hostname)}</b> est en ligne")
+        tg(f"🟢 <b>{esc(hostname)}</b> est en ligne")
 
     elif event == "device.offline":
         hostname = payload.get("hostname", payload.get("id", "unknown"))
