@@ -131,7 +131,7 @@ def webhook():
                 args=(device_id, hostname),
                 daemon=True).start()
         else:
-            log.info("Device online (not new): %s", hostname)
+            tg(f"🟢 <b>{esc(hostname)}</b> est en ligne")
 
     elif event == "device.offline":
         hostname = payload.get("hostname", payload.get("id", "unknown"))
@@ -141,6 +141,9 @@ def webhook():
         hostname = payload.get("deviceHostname", "unknown")
         title    = payload.get("title", "Alert")
         tg(f"⚠️ <b>Alerte {esc(hostname)}:</b> {esc(title)}")
+
+    else:
+        tg(f"📡 <b>Webhook reçu:</b> {esc(event)}")
 
     return jsonify({"ok": True})
 
