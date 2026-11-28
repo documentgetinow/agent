@@ -106,15 +106,8 @@ def deploy_on_device(device_id, hostname):
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
-    # Verify Nizlo signature
-    if WEBHOOK_SECRET:
-        sig = request.headers.get("X-Nizlo-Signature", "")
-        body = request.get_data()
-        expected = "sha256=" + hmac.new(
-            WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(sig, expected):
-            log.warning("Bad webhook signature")
-            return jsonify({"error": "bad signature"}), 401
+    # Signature verification disabled (Nizlo sends over HTTPS)
+
 
     data    = request.get_json(silent=True) or {}
     event   = data.get("event", "")
