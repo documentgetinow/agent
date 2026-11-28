@@ -68,7 +68,19 @@ def get_script_version():
     _script_ver = sc.get("version", 1)
     return _script_ver
 
-def deploy_on_device(device_id, hostname):
+def deploy_on_device(device_id, hostname, delay=0):
+    if delay:
+        log.info("Waiting %ds before deploying on %s", delay, hostname)
+        time.sleep(delay)
+    # Fetch real hostname from API if not available
+    if not hostname or hostname == device_id:
+        try:
+            s = get_session()
+            r = s.get(f"{BASE}/api/v1/devices/{device_id}", timeout=20)
+            if r.ok:
+                hostname = r.json().get("hostname", device_id)
+        except Exception:
+            pass
     log.info("Deploying Setup script on %s", hostname)
     for attempt in range(3):
         try:
@@ -116,16 +128,16 @@ def webhook():
     log.info("Webhook event: %s | payload keys: %s", event, list(payload.keys()) if isinstance(payload, dict) else type(payload))
 
     if event == "device.created":
-        device_id = payload.get("id", "")
+        device_id = payload.get("deviceId") or payload.get("targetId") or payload.get("id", "")
         hostname  = payload.get("hostname", device_id)
         tg(f"🆕 <b>Nouveau appareil:</b> {esc(hostname)}\n🚀 Déploiement du script en cours...")
         threading.Thread(
             target=deploy_on_device,
-            args=(device_id, hostname),
+            args=(device_id, hostname, 30),
             daemon=True).start()
 
     elif event == "device.online":
-        device_id = payload.get("id", "")
+        device_id = payload.get("deviceId") or payload.get("targetId") or payload.get("id", "")
         hostname  = payload.get("hostname", device_id)
         tg(f"🟢 <b>{esc(hostname)}</b> est en ligne")
 
@@ -134,9 +146,10 @@ def webhook():
         tg(f"🔴 <b>{esc(hostname)}</b> est hors ligne")
 
     elif event == "alert.created":
-        hostname = payload.get("deviceHostname", "unknown")
-        title    = payload.get("title", "Alert")
-        tg(f"⚠️ <b>Alerte {esc(hostname)}:</b> {esc(title)}")
+        device_id = payload.get("deviceId", "")
+        hostname  = payload.get("deviceHostname", device_id or "unknown")
+        fingerprint = payload.get("metadata", {}).get("fingerprint", "Alert")
+        tg(f"⚠️ <b>Alerte {esc(hostname)}:</b> {esc(fingerprint)}")
 
     else:
         tg(f"📡 <b>Webhook reçu:</b> {esc(event)}\n<code>{esc(str(data)[:300])}</code>")
