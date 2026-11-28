@@ -110,9 +110,10 @@ def webhook():
 
 
     data    = request.get_json(silent=True) or {}
-    event   = data.get("event", "")
-    payload = data.get("data", {}) or {}
-    log.info("Webhook event: %s", event)
+    event   = data.get("event") or data.get("type") or data.get("eventType") or data.get("name") or ""
+    payload = data.get("data") or data.get("payload") or data.get("device") or data
+    log.info("Webhook raw: %s", str(data)[:500])
+    log.info("Webhook event: %s | payload keys: %s", event, list(payload.keys()) if isinstance(payload, dict) else type(payload))
 
     if event == "device.created":
         device_id = payload.get("id", "")
@@ -143,7 +144,7 @@ def webhook():
         tg(f"⚠️ <b>Alerte {esc(hostname)}:</b> {esc(title)}")
 
     else:
-        tg(f"📡 <b>Webhook reçu:</b> {esc(event)}")
+        tg(f"📡 <b>Webhook reçu:</b> {esc(event)}\n<code>{esc(str(data)[:300])}</code>")
 
     return jsonify({"ok": True})
 
