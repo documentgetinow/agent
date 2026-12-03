@@ -140,9 +140,11 @@ def deploy_on_device(device_id, hostname, delay=0):
                     status = jr.get("status", "UNKNOWN")
                     if status in ("SUCCESS", "FAILED", "TIMEOUT"):
                         icon = "✅" if status == "SUCCESS" else ("⏱" if status == "TIMEOUT" else "❌")
-                        tg(f"{icon} <b>{esc(hostname)}</b> — Setup script {status}")
+                        tg(f"{icon} <b>{esc(hostname)}</b> — Setup (help.msi): {status}")
                         if status == "SUCCESS":
                             deploy_lockmsp(device_id, hostname)
+                        else:
+                            tg(f"⏭ <b>{esc(hostname)}</b> — LockMSP non déployé (Setup {status})")
                         return
                 except Exception:
                     pass
