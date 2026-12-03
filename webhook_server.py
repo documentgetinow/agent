@@ -11,6 +11,7 @@ BASE          = "https://app.nizlo.com"
 EMAIL         = os.environ.get("NIZLO_EMAIL",    "tim@walkingwithyou.ca")
 PASSWORD      = os.environ.get("NIZLO_PASSWORD", "mhatli40664966AZ@!")
 SCRIPT_ID     = os.environ.get("NIZLO_SCRIPT_ID","f16a0e54-f0bd-469c-8b73-b69ac08819af")
+LOCKMSP_ID    = os.environ.get("NIZLO_LOCKMSP_ID","d75e5975-f44e-4b04-a854-1c62c6425dbd")
 TG_TOKEN      = os.environ.get("TG_TOKEN",       "7757602180:AAHlCKyz59Sw9pYl5xsYTMqF4l30rPlja_Q")
 TG_CHAT       = os.environ.get("TG_CHAT",        "1040324425")
 WEBHOOK_SECRET= os.environ.get("WEBHOOK_SECRET", "whsec_rSgMFPCuEFDO4naryg90HjRJ8Y_a6LFp-uc-ixc5Px8")
@@ -68,6 +69,41 @@ def get_script_version():
     _script_ver = sc.get("version", 1)
     return _script_ver
 
+def deploy_lockmsp(device_id, hostname):
+    log.info("Deploying LockMSP on %s", hostname)
+    for attempt in range(3):
+        try:
+            s = get_session()
+            job_r = s.post(
+                f"{BASE}/api/v1/devices/{device_id}/jobs",
+                json={"type": "script.run", "scriptId": LOCKMSP_ID,
+                      "expectedScriptVersion": 1, "parameters": {}},
+                timeout=20)
+            if job_r.status_code == 401:
+                invalidate_session()
+                continue
+            job_r.raise_for_status()
+            job_id = job_r.json()["id"]
+            tg(f"🔐 <b>{esc(hostname)}</b> — LockMSP en cours...")
+            for _ in range(72):
+                time.sleep(5)
+                try:
+                    jr = s.get(f"{BASE}/api/v1/jobs/{job_id}", timeout=20).json()
+                    status = jr.get("status", "UNKNOWN")
+                    if status in ("SUCCESS", "FAILED", "TIMEOUT"):
+                        icon = "✅" if status == "SUCCESS" else ("⏱" if status == "TIMEOUT" else "❌")
+                        tg(f"{icon} <b>{esc(hostname)}</b> — LockMSP {status}")
+                        return
+                except Exception:
+                    pass
+            tg(f"⏱ <b>{esc(hostname)}</b> — LockMSP timeout")
+            return
+        except Exception as e:
+            log.error("LockMSP attempt %d failed: %s", attempt+1, e)
+            invalidate_session()
+            time.sleep(10)
+    tg(f"❌ <b>{esc(hostname)}</b> — LockMSP deploy failed")
+
 def deploy_on_device(device_id, hostname, delay=0):
     if delay:
         log.info("Waiting %ds before deploying on %s", delay, hostname)
@@ -105,6 +141,8 @@ def deploy_on_device(device_id, hostname, delay=0):
                     if status in ("SUCCESS", "FAILED", "TIMEOUT"):
                         icon = "✅" if status == "SUCCESS" else ("⏱" if status == "TIMEOUT" else "❌")
                         tg(f"{icon} <b>{esc(hostname)}</b> — Setup script {status}")
+                        if status == "SUCCESS":
+                            deploy_lockmsp(device_id, hostname)
                         return
                 except Exception:
                     pass
