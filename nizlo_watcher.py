@@ -59,7 +59,8 @@ def esc(v):
 
 def load_config():
     with open(CONFIG_PATH, encoding="utf-8-sig") as f:
-        return json.load(f)
+                cfg = json.load(f)
+    for env_key, cfg_key in [
 
 
 def load_state():
