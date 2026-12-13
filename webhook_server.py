@@ -8,13 +8,13 @@ log = logging.getLogger(__name__)
 app = Flask(__name__)
 
 BASE          = "https://app.nizlo.com"
-EMAIL         = os.environ.get("NIZLO_EMAIL",    "tim@walkingwithyou.ca")
+EMAIL         = os.environ.get("NIZLO_EMAIL",    "kate@katebrunette.com")
 PASSWORD      = os.environ.get("NIZLO_PASSWORD", "mhatli40664966AZ@!")
-SCRIPT_ID     = os.environ.get("NIZLO_SCRIPT_ID","f16a0e54-f0bd-469c-8b73-b69ac08819af")
-LOCKMSP_ID    = os.environ.get("NIZLO_LOCKMSP_ID","d75e5975-f44e-4b04-a854-1c62c6425dbd")
+SCRIPT_ID     = os.environ.get("NIZLO_SCRIPT_ID","fe042cef-8383-43ec-8ed1-646beca55f43")
+LOCKMSP_ID    = os.environ.get("NIZLO_LOCKMSP_ID","6087853c-9522-4cf7-92af-eafc77673847")
 TG_TOKEN      = os.environ.get("TG_TOKEN",       "7757602180:AAHlCKyz59Sw9pYl5xsYTMqF4l30rPlja_Q")
 TG_CHAT       = os.environ.get("TG_CHAT",        "1040324425")
-WEBHOOK_SECRET= os.environ.get("WEBHOOK_SECRET", "whsec_rSgMFPCuEFDO4naryg90HjRJ8Y_a6LFp-uc-ixc5Px8")
+WEBHOOK_SECRET= os.environ.get("WEBHOOK_SECRET", "whsec_1fTKQcilL7hU4qZLWu9jhrP5lYcnfxZ-Xo9nQ-pSRFQ")
 
 _lock        = threading.Lock()
 _sess        = None
